@@ -1,7 +1,7 @@
 <%
 cookie_name       = defined?(key) ? key : "_immosquare_consented"
 duration_months   = defined?(duration_months) && duration_months.to_i.between?(1, 12) ? duration_months.to_i : 6
-cookies_to_remove = [] if !defined?(cookies_to_remove)
+cookies_to_remove ||= []
 ##============================================================##
 ## The banner is always rendered, hidden once a choice is stored, so
 ## that a "Manage cookies" link can reopen it: any link to
