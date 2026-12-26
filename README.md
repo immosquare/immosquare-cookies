@@ -1,6 +1,6 @@
 ---
 created_at: "2023-09-22"
-updated_at: "2026-09-30"
+updated_at: "2026-12-26"
 locale: en
 tags:
   - app:immosquare-cookies
@@ -22,6 +22,7 @@ Out of the box, the consent banner provides:
 - 🌍 **Multi-language support** - 8 languages built-in (FR, EN, ES, NL, PL, IT, ZH, ZH-TW)
 - 🎨 **Modern responsive design** - Clean, accessible UI that works on all devices
 - 🍪 **Smart cookie management** - Automatically remove specific cookies when consent is refused
+- 🔁 **Consent can be changed** - Any link to `#immosquare-cookies` reopens the banner
 - 📊 **Google Consent Mode v2** - Calls `gtag('consent', 'update', ...)` on accept/refuse with the 4 required signals
 - ⚙️ **Highly customizable** - Customize text, links, duration, and appearance
 - 🚀 **Zero front-end dependencies** - Pure JavaScript, no external libraries required
@@ -48,7 +49,7 @@ Then render the banner partial from your layout or view:
 
 | Requirement | Version    |
 | ----------- | ---------- |
-| Ruby        | `>= 2.6.0` |
+| Ruby        | `>= 3.2.6` |
 | `railties`  | `>= 6.0`   |
 
 ### Building the banner stylesheet with cssbundling-rails
@@ -145,6 +146,16 @@ A SaaS application:
     cookies_to_remove: ["_ga", "_gid", "intercom-session"]) %>
 ```
 
+## 🔁 Letting visitors reopen the banner and change their choice
+
+The partial is rendered on every page. Once the consent cookie holds a choice, the banner is still in the page but hidden. Any link whose address ends with `#immosquare-cookies` shows it again and moves the focus to the accept button, with no JavaScript to write:
+
+```erb
+<%= link_to("Manage cookies", "#immosquare-cookies") %>
+```
+
+A new choice replaces the previous one and runs the same steps: the consent cookie, the Google Consent Mode signals and, on refusal, the removal of the listed cookies. A banner reopened and then left without a choice is hidden again when the visitor comes back to the page. Render the partial without a condition of your own: skipping it once consent is stored would leave the link with nothing to open.
+
 ## 🍪 Removing tracking cookies on refusal with `cookies_to_remove`
 
 **New in v2.0!** The `cookies_to_remove` parameter automatically removes unwanted cookies when users refuse consent.
@@ -154,9 +165,9 @@ A SaaS application:
     cookies_to_remove: ["_ga", "_gid", "_fbp", "_gat"]) %>
 ```
 
-Names are matched **exactly** — wildcards and prefixes are not supported, so list every cookie you want removed. A listed name is expired only when it is already present in `document.cookie` at the moment the banner script runs. The banner then writes the deletion with `expires` set to the epoch and `Max-Age=0`, on `path=/`: once with no `domain` attribute, once on the last two labels of the hostname when the host has at least two (`.example.com` on `www.example.com`), and once on the last three labels when the host has at least three (`.example.co.uk` on `example.co.uk`).
+Names are matched **exactly** — wildcards and prefixes are not supported, so list every cookie you want removed. Cookies are read when the visitor refuses, so a cookie set after the page loaded is removed too, for example `_ga` after an earlier acceptance. For each listed name found in `document.cookie`, the banner writes the deletion with `expires` set to the epoch and `Max-Age=0`, on `path=/`: once with no `domain` attribute, once on the last two labels of the hostname when the host has at least two (`.example.com` on `www.example.com`), and once on the last three labels when the host has at least three (`.example.co.uk` on `example.co.uk`).
 
-This prevents tracking cookies from being recreated and ensures true GDPR compliance.
+The removal runs once, at the moment of refusal. A tracker still loaded on the page can write its cookie again, so load tracking scripts conditionally, as shown in the next section.
 
 ## 📊 Google Consent Mode v2 signals sent on accept and refuse
 
@@ -188,25 +199,27 @@ Tracking scripts themselves can be loaded conditionally, by checking the consent
 <% end %>
 ```
 
+The consent cookie holds `"true"` or `"false"`, and is absent until the visitor chooses. The condition above therefore loads the script until consent is refused. To wait for an explicit acceptance, test `cookies["_immosquare_consented"] == "true"` instead.
+
 ## ⚙️ Reference — the render parameters of the consent banner
 
 Every parameter below is passed as a local when rendering `immosquare-cookies/consent_banner`, and every one of them is optional. A `Localized` default means the value comes from the built-in translations of the gem rather than from a hard-coded string.
 
-| Parameter             | Type    | Default                   | Description                          |
-| --------------------- | ------- | ------------------------- | ------------------------------------ |
-| `key`                 | String  | `"_immosquare_consented"` | Cookie name storing consent decision |
-| `duration_months`     | Integer | `6`                       | Cookie duration (1-12 months)        |
-| `site_name`           | String  | `request.host`            | Site name in banner title            |
-| `text`                | String  | Localized                 | Custom banner text                   |
-| `privacy_policy_link` | String  | `nil`                     | URL to privacy policy                |
-| `cookie_policy_link`  | String  | `nil`                     | URL to cookie policy                 |
-| `cookies_to_remove`   | Array   | `[]`                      | Cookies to remove on refusal         |
-| `refuse`              | String  | Localized                 | "Refuse" button text                 |
-| `accept`              | String  | Localized                 | "Accept" button text                 |
-| `link_text`           | String  | Localized                 | Text before policy links             |
-| `privacy_policy`      | String  | Localized                 | Privacy policy link text             |
-| `cookie_policy`       | String  | Localized                 | Cookie policy link text              |
-| `target`              | String  | `"_blank"`                | Link target attribute                |
+| Parameter             | Type    | Default                   | Description                                                       |
+| --------------------- | ------- | ------------------------- | ----------------------------------------------------------------- |
+| `key`                 | String  | `"_immosquare_consented"` | Cookie name storing consent decision                              |
+| `duration_months`     | Integer | `6`                       | Cookie duration, 1 to 12 months (any other value falls back to 6) |
+| `site_name`           | String  | `request.host`            | Site name in banner title                                         |
+| `text`                | String  | Localized                 | Custom banner text                                                |
+| `privacy_policy_link` | String  | `nil`                     | URL to privacy policy                                             |
+| `cookie_policy_link`  | String  | `nil`                     | URL to cookie policy                                              |
+| `cookies_to_remove`   | Array   | `[]`                      | Cookies to remove on refusal                                      |
+| `refuse`              | String  | Localized                 | "Refuse" button text                                              |
+| `accept`              | String  | Localized                 | "Accept" button text                                              |
+| `link_text`           | String  | Localized                 | Text before policy links                                          |
+| `privacy_policy`      | String  | Localized                 | Privacy policy link text                                          |
+| `cookie_policy`       | String  | Localized                 | Cookie policy link text                                           |
+| `target`              | String  | `"_blank"`                | Link target attribute                                             |
 
 ## 🌍 Built-in translations and the immosquare-cookies locale keys
 
@@ -290,7 +303,7 @@ gem build immosquare-cookies.gemspec
 gem install immosquare-cookies-<version>.gem
 ```
 
-The test suite runs on RSpec. `.rspec` requires `coverage_helper` before `spec_helper`, so coverage sees the library being loaded rather than an already-required file.
+The test suite runs on RSpec. Part of it drives a headless Chrome through `ferrum` to run the banner's inline JavaScript, so Chrome must be installed. `.rspec` requires `coverage_helper` before `spec_helper`, so coverage sees the library being loaded rather than an already-required file.
 
 ```bash
 bundle exec rspec
