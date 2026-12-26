@@ -1,3 +1,8 @@
+## [2.0.7] - 2026-12-26
+
+### Changed
+- **Banner**: `cookies_to_remove` defaults to an empty list when the option is omitted or `nil`; no visible change
+
 ## [2.0.6] - 2026-11-26
 
 ### Added
