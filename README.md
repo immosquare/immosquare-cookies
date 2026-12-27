@@ -203,7 +203,7 @@ The consent cookie holds `"true"` or `"false"`, and is absent until the visitor 
 
 ## ⚙️ Reference — the render parameters of the consent banner
 
-Every parameter below is passed as a local when rendering `immosquare-cookies/consent_banner`, and every one of them is optional. A `Localized` default means the value comes from the built-in translations of the gem rather than from a hard-coded string. To leave a policy link out, omit its parameter: passing `nil` renders a link to the current page.
+Every parameter below is passed as a local when rendering `immosquare-cookies/consent_banner`, and every one of them is optional. A `Localized` default means the value comes from the built-in translations of the gem rather than from a hard-coded string. To leave a policy link out, omit its parameter or pass `nil`.
 
 | Parameter             | Type    | Default                   | Description                                                       |
 | --------------------- | ------- | ------------------------- | ----------------------------------------------------------------- |
