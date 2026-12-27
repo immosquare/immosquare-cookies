@@ -3,6 +3,13 @@ cookie_name       = defined?(key) ? key : "_immosquare_consented"
 duration_months   = defined?(duration_months) && duration_months.to_i.between?(1, 12) ? duration_months.to_i : 6
 cookies_to_remove ||= []
 ##============================================================##
+## A host application passes nil for a policy it does not publish:
+## the banner then leaves the link out, because link_to turns a nil
+## URL into a link to the current page.
+##============================================================##
+privacy_policy_link ||= nil
+cookie_policy_link  ||= nil
+##============================================================##
 ## The banner is always rendered, hidden once a choice is stored, so
 ## that a "Manage cookies" link can reopen it: any link to
 ## `#immosquare-cookies` shows it again.
@@ -23,11 +30,11 @@ consent_stored    = cookies.present? && cookies[cookie_name].present?
       <%# Content %>
       <div class="immosquare-cookies-content">
         <div class="immosquare-cookies-text">
-          <%= content_tag(:div, (defined?(text).present? ? text : t("immosquare-cookies.text", :duration_months => duration_months)).html_safe) %>
-          <% if defined?(privacy_policy_link) || defined?(cookie_policy_link) %>
+          <%= content_tag(:div, (defined?(text) && text.present? ? text : t("immosquare-cookies.text", :duration_months => duration_months)).html_safe) %>
+          <% if privacy_policy_link.present? || cookie_policy_link.present? %>
             <%= content_tag(:span, defined?(link_text) ? link_text : t("immosquare-cookies.link_text"), :class => "immosquare-cookies-link-text") %>
-            <%= link_to(defined?(privacy_policy) ? privacy_policy : t("immosquare-cookies.privacy_policy"), privacy_policy_link, :target => defined?(target) ? target : "_blank", :class => "immosquare-cookies-link") if defined?(privacy_policy_link) %>
-            <%= link_to(defined?(cookie_policy) ? cookie_policy : t("immosquare-cookies.cookie_policy"),    cookie_policy_link,  :target => defined?(target) ? target : "_blank", :class => "immosquare-cookies-link") if defined?(cookie_policy_link) %>
+            <%= link_to(defined?(privacy_policy) ? privacy_policy : t("immosquare-cookies.privacy_policy"), privacy_policy_link, :target => defined?(target) ? target : "_blank", :class => "immosquare-cookies-link") if privacy_policy_link.present? %>
+            <%= link_to(defined?(cookie_policy) ? cookie_policy : t("immosquare-cookies.cookie_policy"),    cookie_policy_link,  :target => defined?(target) ? target : "_blank", :class => "immosquare-cookies-link") if cookie_policy_link.present? %>
           <% end %>
         </div>
       </div>
