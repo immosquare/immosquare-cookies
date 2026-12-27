@@ -203,16 +203,16 @@ The consent cookie holds `"true"` or `"false"`, and is absent until the visitor 
 
 ## ⚙️ Reference — the render parameters of the consent banner
 
-Every parameter below is passed as a local when rendering `immosquare-cookies/consent_banner`, and every one of them is optional. A `Localized` default means the value comes from the built-in translations of the gem rather than from a hard-coded string.
+Every parameter below is passed as a local when rendering `immosquare-cookies/consent_banner`, and every one of them is optional. A `Localized` default means the value comes from the built-in translations of the gem rather than from a hard-coded string. To leave a policy link out, omit its parameter: passing `nil` renders a link to the current page.
 
 | Parameter             | Type    | Default                   | Description                                                       |
 | --------------------- | ------- | ------------------------- | ----------------------------------------------------------------- |
 | `key`                 | String  | `"_immosquare_consented"` | Cookie name storing consent decision                              |
 | `duration_months`     | Integer | `6`                       | Cookie duration, 1 to 12 months (any other value falls back to 6) |
 | `site_name`           | String  | `request.host`            | Site name in banner title                                         |
-| `text`                | String  | Localized                 | Custom banner text                                                |
-| `privacy_policy_link` | String  | `nil`                     | URL to privacy policy                                             |
-| `cookie_policy_link`  | String  | `nil`                     | URL to cookie policy                                              |
+| `text`                | String  | Localized                 | Custom banner text, rendered as raw HTML: never pass user input   |
+| `privacy_policy_link` | String  | None                      | URL to privacy policy                                             |
+| `cookie_policy_link`  | String  | None                      | URL to cookie policy                                              |
 | `cookies_to_remove`   | Array   | `[]`                      | Cookies to remove on refusal                                      |
 | `refuse`              | String  | Localized                 | "Refuse" button text                                              |
 | `accept`              | String  | Localized                 | "Accept" button text                                              |
