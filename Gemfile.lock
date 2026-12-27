@@ -1,7 +1,7 @@
 PATH
   remote: .
   specs:
-    immosquare-cookies (2.0.7)
+    immosquare-cookies (2.0.8)
       railties (>= 6.0, < 1000.0)
 
 GEM

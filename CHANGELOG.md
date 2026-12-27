@@ -1,3 +1,9 @@
+## [2.0.8] - 2026-12-26
+
+### Fixed
+- **Banner**: a policy link set to `nil` or left empty is no longer rendered; it used to point to the current page
+- **Banner**: `text: nil` shows the built-in translation instead of an empty banner
+
 ## [2.0.7] - 2026-12-26
 
 ### Changed
